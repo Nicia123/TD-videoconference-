@@ -1,0 +1,25 @@
+{
+  "3ea2aa36-22c8-4b27-855c-37703a8a65b8": {
+    "id": "3ea2aa36-22c8-4b27-855c-37703a8a65b8",
+    "name": "itn",
+    "createdBy": "prof",
+    "createdAt": "2026-03-12T15:00:42.311Z",
+    "participants": [],
+    "photos": [
+      {
+        "filename": "3ea2aa36-22c8-4b27-855c-37703a8a65b8_prof_1773327864783.png",
+        "username": "prof",
+        "filter": "original",
+        "url": "/uploads/3ea2aa36-22c8-4b27-855c-37703a8a65b8_prof_1773327864783.png",
+        "createdAt": "2026-03-12T15:04:24.789Z"
+      },
+      {
+        "filename": "3ea2aa36-22c8-4b27-855c-37703a8a65b8_nn_1779964996846.png",
+        "username": "nn",
+        "filter": "grayscale",
+        "url": "/uploads/3ea2aa36-22c8-4b27-855c-37703a8a65b8_nn_1779964996846.png",
+        "createdAt": "2026-05-28T10:43:16.846Z"
+      }
+    ]
+  }
+}

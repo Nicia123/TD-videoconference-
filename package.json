@@ -1,0 +1,21 @@
+{
+  "name": "videoconf",
+  "version": "2.0.0",
+  "description": "VideoConférence WebRTC – 20 participants simultanés",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "regen-ssl": "rm -f ssl/cert.pem ssl/key.pem && node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.7.2",
+    "uuid": "^9.0.0"
+  },
+  "license": "ISC",
+  "type": "commonjs"
+}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoConf – Accueil</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="index-layout">
+
+  <header class="index-header">
+    <div class="logo">🎥</div>
+    <h1>VideoConf</h1>
+    <p>Vidéoconférence WebRTC · jusqu'à <strong>2 participants</strong> par salle</p>
+  </header>
+
+  <div class="index-cards">
+
+    <!-- Créer -->
+    <div class="card">
+      <h2>✨ Créer une session</h2>
+      <form id="create-form">
+        <div class="form-group">
+          <label for="create-name">Nom de la salle</label>
+          <input type="text" id="create-name" placeholder="Ex : Réunion équipe" required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label for="create-username">Votre pseudonyme</label>
+          <input type="text" id="create-username" placeholder="Ex : Alice" required maxlength="30">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">🚀 Créer et rejoindre</button>
+      </form>
+    </div>
+
+    <!-- Rejoindre -->
+    <div class="card">
+      <h2>🔗 Rejoindre une session</h2>
+      <form id="join-form">
+        <div class="form-group">
+          <label for="join-id">ID de la session</label>
+          <input type="text" id="join-id" placeholder="Collez l'UUID ici…" required>
+        </div>
+        <div class="form-group">
+          <label for="join-username">Votre pseudonyme</label>
+          <input type="text" id="join-username" placeholder="Ex : Bob" required maxlength="30">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">➡️ Rejoindre</button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Sessions actives -->
+  <div class="sessions-list">
+    <h3>📋 Sessions actives</h3>
+    <div id="sessions-container">
+      <p style="color:var(--text-secondary);font-size:.9rem;">Chargement…</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+'use strict';
+
+function showToast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function goToRoom(sessionId, username) {
+  window.location.href = `room.html?room=${sessionId}&username=${encodeURIComponent(username)}`;
+}
+
+// ── Créer ──────────────────────────────────────────────────────
+document.getElementById('create-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name     = document.getElementById('create-name').value.trim();
+  const username = document.getElementById('create-username').value.trim();
+  if (!name || !username) return showToast('Remplissez tous les champs.', 'error');
+
+  try {
+    const res  = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, createdBy: username }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showToast(`Salle "${name}" créée !`, 'success');
+    goToRoom(data.session.id, username);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+
+// ── Rejoindre ───────────────────────────────────────────────────
+document.getElementById('join-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const roomId   = document.getElementById('join-id').value.trim();
+  const username = document.getElementById('join-username').value.trim();
+  if (!roomId || !username) return showToast('Remplissez tous les champs.', 'error');
+
+  try {
+    const res  = await fetch(`/api/sessions/${roomId}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Session introuvable');
+    goToRoom(roomId, username);
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+});
+
+// ── Liste des sessions ──────────────────────────────────────────
+async function loadSessions() {
+  const container = document.getElementById('sessions-container');
+  try {
+    const res     = await fetch('/api/sessions');
+    const { sessions } = await res.json();
+
+    if (!sessions.length) {
+      container.innerHTML = '<p style="color:var(--text-secondary);font-size:.9rem;">Aucune session. Soyez le premier !</p>';
+      return;
+    }
+
+    container.innerHTML = sessions.map(s => {
+      const pct  = Math.round((s.participants / s.capacity) * 100);
+      const warnClass = pct >= 90 ? 'full' : pct >= 70 ? 'warn' : '';
+      return `
+        <div class="session-item">
+          <div style="flex:1;min-width:0">
+            <div class="session-name">${escapeHtml(s.name)}</div>
+            <div class="session-meta">
+              Par ${escapeHtml(s.createdBy)} &bull; ${s.participants}/${s.capacity} participants
+            </div>
+            <div class="session-capacity-bar">
+              <div class="session-capacity-fill ${warnClass}" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <div class="session-actions">
+            <span class="badge ${s.full ? 'badge-danger':'badge-success'}">
+              ${s.full ? '🔴 Pleine':'🟢 Ouverte'}
+            </span>
+            ${!s.full ? `<button class="btn btn-ghost" style="padding:7px 14px;font-size:.8rem" onclick="quickJoin('${s.id}')">Rejoindre</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  } catch {
+    container.innerHTML = '<p style="color:var(--danger)">Impossible de charger les sessions.</p>';
+  }
+}
+
+function quickJoin(sessionId) {
+  const username = prompt('Votre pseudonyme :');
+  if (username && username.trim()) goToRoom(sessionId, username.trim());
+}
+
+loadSessions();
+setInterval(loadSessions, 8000);
+</script>
+</body>
+</html>

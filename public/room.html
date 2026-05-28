@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoConf – Salle</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="room-layout">
+
+  <!-- ── Topbar ──────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span style="font-size:1.4rem">🎥</span>
+      <div class="room-info">
+        <div id="room-title">Salle VideoConf</div>
+        <div class="room-meta">
+          <span id="room-id-short" style="font-family:monospace;font-size:0.72rem;color:var(--accent)"></span>
+          <span id="conn-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Barre capacité -->
+      <div class="capacity-bar" title="Participants dans la salle">
+        <span id="participant-count" style="font-weight:600">0 / 2</span>
+        <div class="capacity-bar-track">
+          <div class="capacity-bar-fill" id="capacity-fill"></div>
+        </div>
+      </div>
+      <button id="btn-copy-id" class="btn btn-ghost" style="padding:8px 12px;font-size:0.8rem" title="Copier l'ID">📋 Partager</button>
+      <button id="btn-fullscreen" class="btn btn-ghost btn-icon" title="Plein écran">⛶</button>
+      <button id="btn-toggle-sidebar" class="btn btn-ghost btn-icon" title="Bascule sidebar">☰</button>
+      <button id="btn-leave" class="btn btn-danger" style="padding:8px 14px;font-size:0.8rem">🚪 Quitter</button>
+    </div>
+  </header>
+
+  <!-- ── Corps ────────────────────────────────────────────────── -->
+  <div class="room-body">
+
+    <!-- Vidéo + contrôles -->
+    <div class="video-area">
+      <div id="video-grid" class="p1"></div>
+
+      <!-- Barre de contrôles -->
+      <div class="controls-bar">
+        <div class="controls-group">
+          <button id="btn-toggle-audio" class="btn btn-ghost btn-icon" title="Micro">🎤</button>
+          <button id="btn-toggle-video" class="btn btn-ghost btn-icon" title="Caméra">📹</button>
+          <button id="btn-screen-share" class="btn btn-ghost btn-icon" title="Partage d'écran">🖥️</button>
+        </div>
+        <div class="controls-separator"></div>
+        <div class="controls-group">
+          <button id="btn-raise-hand" class="btn btn-ghost btn-icon" title="Lever la main">✋</button>
+          <button id="btn-snapshot"   class="btn btn-ghost btn-icon" title="Capture photo">📸</button>
+        </div>
+        <div class="controls-separator"></div>
+        <!-- Réactions rapides -->
+        <div class="reactions-picker">
+          <button data-emoji="👍" title="Pouce">👍</button>
+          <button data-emoji="👏" title="Applaudissement">👏</button>
+          <button data-emoji="😄" title="Sourire">😄</button>
+          <button data-emoji="❤️" title="Cœur">❤️</button>
+          <button data-emoji="🔥" title="Feu">🔥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="participants">👥 Participants</button>
+        <button class="sidebar-tab" data-tab="chat">💬 Chat</button>
+        <button class="sidebar-tab" data-tab="photos">📷 Photos</button>
+      </div>
+
+      <div id="panel-participants" class="sidebar-panel">
+        <div id="participants-list"></div>
+      </div>
+
+      <div id="panel-chat" class="sidebar-panel hidden">
+        <div id="chat-messages"></div>
+      </div>
+
+      <div id="panel-photos" class="sidebar-panel hidden">
+        <div id="photos-grid"></div>
+      </div>
+
+      <div id="chat-input-area" class="hidden">
+        <input type="text" id="chat-input" placeholder="Votre message…" maxlength="500">
+        <button id="btn-send-chat" class="btn btn-primary btn-icon">➤</button>
+      </div>
+    </aside>
+
+  </div><!-- .room-body -->
+</div><!-- .room-layout -->
+
+<!-- Journal d'événements -->
+<div id="event-log"></div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Modal photo -->
+<div id="photo-modal" class="hidden">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <h3>📸 Capture d'écran</h3>
+      <button id="btn-close-modal" class="btn btn-ghost btn-icon">✕</button>
+    </div>
+    <canvas id="photo-canvas"></canvas>
+    <div class="filter-buttons">
+      <button id="btn-filter-original" class="btn btn-primary">Original</button>
+      <button id="btn-filter-gray"     class="btn btn-ghost">Niveaux de gris</button>
+      <button id="btn-filter-invert"   class="btn btn-ghost">Négatif</button>
+    </div>
+    <p id="filter-description"></p>
+    <div class="modal-actions">
+      <button id="btn-download-photo" class="btn btn-ghost">⬇️ Télécharger</button>
+      <button id="btn-save-photo"     class="btn btn-primary">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
