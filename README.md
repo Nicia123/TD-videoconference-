@@ -63,7 +63,7 @@ Ouvrir : **http://localhost:3000**
 
 | Fonctionnalité | Détail |
 |---|---|
-| Jusqu'à **20 participants** | Contrôle serveur + grille CSS adaptive |
+| Jusqu'à **2 participants** | Contrôle serveur + grille CSS adaptive |
 | Grille vidéo adaptive | 1→5 colonnes selon le nombre de participants |
 | Audio / Vidéo on/off | Désactive les MediaStreamTrack |
 | **Partage d'écran** | getDisplayMedia + replaceTrack sur toutes les PC |
